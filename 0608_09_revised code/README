@@ -1,0 +1,41 @@
+Compiling an HTML Storage Engine Plugin
+---------------------------------------------
+
+The plugin should be compiled from the MySQL source directory.
+Copy all files into storage/html/ subdirectory, configure, build, and install
+as usual, see "Installing from the Development Source Tree" in the MySQL Manual.
+
+Assuming that MuSQL sources are in ~/mysql-sources/mysql-5.1.40
+You can build this engine as
+
+$ mkdir ~/mysql-sources/mysql-5.1.40/storage/html
+$ cp * ~/mysql-sources/mysql-5.1.40/storage/html
+$ cd  ~/mysql-sources/mysql-5.1.40
+$ autoreconf -ivf
+$ ./configure && make && install
+
+this will build and install a plugin as a shared object, you will need to use
+an INSTALL PLUGIN statement to install it in MySQL.
+
+If you configure with
+
+$ ./configure --with-plugin-html
+
+the plugin will be statically linked into the server, and you won't need
+the INSTALL PLUGIN statement.
+
+As usual,
+
+$ ./configure --help
+
+will show all options and all available plugins.
+
+Compiling an HTML Storage Engine Plugin on Windows
+--------------------------------------------------
+
+Just as on Linux, copy all plugin files in storage\html\ subdirectory in the
+MySQL source directory, then use normal MySQL building instructions from the
+"Building MySQL from Source Using CMake and Visual Studio" section of the
+MySQL Manual. Enable the HTML engine by specifying WITH_HTML_STORAGE_ENGINE
+option for configure.js
+

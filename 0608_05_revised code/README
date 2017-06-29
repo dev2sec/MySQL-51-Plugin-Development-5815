@@ -1,0 +1,32 @@
+Compiling Information Schema Plugins
+--------------
+
+To compile Information Schema plugins you will need MySQL soruces.
+Assuming that they are in the /work/mysql-sources/mysql-5.1.47/
+you can compile the plugin from this chaper as follows:
+
+Linux
+-----
+
+gcc -DMYSQL_DYNAMIC_PLUGIN -I/work/mysql-sources/mysql-5.1.47/include -I/work/mysql-sources/mysql-5.1.47/sql -shared -fPIC -fno-exceptions -o is_condition_pushdown.so is_condition_pushdown.cc
+
+The is_user_variables.cc is more difficult. You need to see the any of the
+server Makefile's looking for -DSAFEMALLOC and -DSAFE_MUTEX. If any of these
+was present in the CFLAGS, you need to use them too. Additionally you need
+to add one more directory to the include path: -I/work/mysql-sources/mysql-5.1.47/regex
+The complete gcc line may look like
+
+gcc -DMYSQL_DYNAMIC_PLUGIN -I/work/mysql-sources/mysql-5.1.47/include -I/work/mysql-sources/mysql-5.1.47/sql -I/work/mysql-sources/mysql-5.1.47/regex -shared -fPIC -fno-exceptions -o is_user_variables.so is_user_variables.cc -DSAFE_MUTEX -DSAFEMALLOC
+
+or without -DSAFE_MUTEX -DSAFEMALLOC if your server was built without them.
+The is_binary_logs.cc should be build in the same way.
+
+Installing
+---------------
+Plugin should be copied to the plugin_dir for your installation.
+To install into MySQL use:
+
+mysql> INSTALL PLUGIN cond_push SONAME 'is_condition_pushdown.so';
+mysql> INSTALL PLUGIN user_variables SONAME 'is_user_variables.so';
+mysql> INSTALL PLUGIN binary_logs SONAME 'is_binary_logs.so';
+

@@ -1,0 +1,20 @@
+Compiling Information Schema Plugins
+--------------
+
+To compile Information Schema plugins you will need MySQL soruces.
+Assuming that they are in the /work/mysql-sources/mysql-5.1.47/
+you can compile the plugin from this chaper as follows:
+
+Linux
+-----
+gcc -DMYSQL_DYNAMIC_PLUGIN -I/work/mysql-sources/mysql-5.1.47/include -I/work/mysql-sources/mysql-5.1.47/sql -shared -fPIC -fno-exceptions -o is_versions_table.so is_versions_table.cc
+gcc -DMYSQL_DYNAMIC_PLUGIN -I/work/mysql-sources/mysql-5.1.47/include -I/work/mysql-sources/mysql-5.1.47/sql -shared -fPIC -fno-exceptions -o is_sys_usage.so is_sys_usage.cc
+
+Installing
+---------------
+Plugin should be copied to the plugin_dir for your installation.
+
+To install into MySQL use:
+mysql> INSTALL PLUGIN versions SONAME 'is_versions_table.so';
+mysql> INSTALL PLUGIN sys_usage SONAME 'is_sys_usage.so';
+

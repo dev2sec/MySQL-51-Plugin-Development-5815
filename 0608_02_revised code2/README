@@ -1,0 +1,23 @@
+Compiling UDFs
+--------------
+
+This document assumes that MySQL is installed in /opt/mysql/.  Please change to your installation path as appropriate.
+
+Linux
+-----
+The UDFs should be compiled using:
+shell> gcc -oudf_floatsum.so udf_floatsum.c -I/opt/mysql/include/mysql/ -L/opt/mysql/lib/mysql/ -shared -fPIC
+
+Windows
+-------
+Instructions to come
+
+Installing UDFs
+---------------
+UDFs should be copied to the plugin_dir for your installation.  This is typically:
+/opt/mysql/lib/mysql/plugin/
+
+They should then be installed into MySQL using:
+mysql> CREATE FUNCTION intexample RETURNS INTEGER SONAME 'udf_integer.so'
+or
+mysql> CREATE AGGREGATE FUNCTION udf_floatsum RETURNS REAL SONAME 'udf_floatsum.so'

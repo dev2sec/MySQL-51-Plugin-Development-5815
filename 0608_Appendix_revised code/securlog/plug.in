@@ -1,0 +1,2 @@
+MYSQL_PLUGIN(securlog, [Log Security Violations], [Log Security Violations])
+MYSQL_PLUGIN_DYNAMIC(securlog, [securlog.la])

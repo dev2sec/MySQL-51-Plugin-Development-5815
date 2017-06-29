@@ -1,0 +1,26 @@
+Compiling a SecurLog Audit Plugin
+---------------------------------------------
+
+The plugin should be compiled from the MySQL source directory.
+Copy all files into plugin/securlog/ subdirectory, configure, build, and install
+as usual, see "Installing from the Development Source Tree" in the MySQL Manual.
+
+Assuming that MuSQL sources are in ~/mysql-sources
+You can build this engine as
+
+$ mkdir ~/mysql-sources/plugin/securlog
+$ cp * ~/mysql-sources/plugin/securlog
+$ cd  ~/mysql-sources
+$ autoreconf -ivf
+$ ./configure && make && install
+
+this will build and install a plugin as a shared object, you will need to use
+an INSTALL PLUGIN statement to install it in MySQL.
+
+As usual,
+
+$ ./configure --help
+
+will show all options and all available plugins.
+
+

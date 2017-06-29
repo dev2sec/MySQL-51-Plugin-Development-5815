@@ -1,0 +1,214 @@
+drop table if exists t;
+Warnings:
+Note	1051	Unknown table 't'
+create table t (a int primary key, b int, c int, d int, e blob, key(b,c,d)) engine=tocab;
+insert t values (1,2,3,4,"foo"),(2,3,4,5,"bar"),(3,4,5,6,"abc"),(4,5,6,7,"serg"),(5,6,7,8,"andrew"),(6,7,8,9,"mysql"),(0,4,6,7,"tocab"), (7,5,6,7,"something");
+insert t values (7,5,6,7,"this will fail");
+ERROR 23000: Duplicate entry '7' for key 'PRIMARY'
+select a from t;
+a
+1
+2
+3
+0
+4
+7
+5
+6
+explain select a from t;
+id	select_type	table	type	possible_keys	key	key_len	ref	rows	Extra
+1	SIMPLE	t	index	NULL	b	15	NULL	8	Using index
+explain select a,b,c,d from t;
+id	select_type	table	type	possible_keys	key	key_len	ref	rows	Extra
+1	SIMPLE	t	index	NULL	b	15	NULL	8	Using index
+select a,b,c,d from t;
+a	b	c	d
+1	2	3	4
+2	3	4	5
+3	4	5	6
+0	4	6	7
+4	5	6	7
+7	5	6	7
+5	6	7	8
+6	7	8	9
+select * from t;
+a	b	c	d	e
+0	4	6	7	tocab
+1	2	3	4	foo
+2	3	4	5	bar
+3	4	5	6	abc
+4	5	6	7	serg
+5	6	7	8	andrew
+6	7	8	9	mysql
+7	5	6	7	something
+select * from t where a > 3;
+a	b	c	d	e
+4	5	6	7	serg
+5	6	7	8	andrew
+6	7	8	9	mysql
+7	5	6	7	something
+select * from t where a = 2;
+a	b	c	d	e
+2	3	4	5	bar
+select * from t force index (primary) where a > -1;
+a	b	c	d	e
+0	4	6	7	tocab
+1	2	3	4	foo
+2	3	4	5	bar
+3	4	5	6	abc
+4	5	6	7	serg
+5	6	7	8	andrew
+6	7	8	9	mysql
+7	5	6	7	something
+select * from t force index (primary) where a < 5 order by a desc;
+a	b	c	d	e
+4	5	6	7	serg
+3	4	5	6	abc
+2	3	4	5	bar
+1	2	3	4	foo
+0	4	6	7	tocab
+select * from t force index (b) where b = 4 and c = 5 and d = 6;
+a	b	c	d	e
+3	4	5	6	abc
+select * from t force index (b) where b = 4 and c = 5 and d = 7;
+a	b	c	d	e
+select * from t force index (b) where b = 4 and c = 5 and d > 2;
+a	b	c	d	e
+3	4	5	6	abc
+select * from t force index (b) where b between 3 and 5;
+a	b	c	d	e
+2	3	4	5	bar
+3	4	5	6	abc
+0	4	6	7	tocab
+4	5	6	7	serg
+7	5	6	7	something
+select * from t force index (b) where b = 4;
+a	b	c	d	e
+3	4	5	6	abc
+0	4	6	7	tocab
+select * from t force index (b) where b = 4 order by b;
+a	b	c	d	e
+3	4	5	6	abc
+0	4	6	7	tocab
+select * from t force index (b) where b = 4 order by b,c,d;
+a	b	c	d	e
+3	4	5	6	abc
+0	4	6	7	tocab
+select * from t force index (b) where b = 4 order by b desc;
+a	b	c	d	e
+3	4	5	6	abc
+0	4	6	7	tocab
+select * from t force index (b) where b = 4 order by b desc, c desc, d desc;
+a	b	c	d	e
+0	4	6	7	tocab
+3	4	5	6	abc
+select * from t force index (b) where b = 100 order by b desc, c desc, d desc;
+a	b	c	d	e
+select * from t force index (b) where b > 4 order by b;
+a	b	c	d	e
+4	5	6	7	serg
+7	5	6	7	something
+5	6	7	8	andrew
+6	7	8	9	mysql
+select * from t force index (b) where b > 4 order by b desc;
+a	b	c	d	e
+6	7	8	9	mysql
+5	6	7	8	andrew
+7	5	6	7	something
+4	5	6	7	serg
+select * from t force index (b) where b > 7;
+a	b	c	d	e
+select * from t force index (b) where b = 100;
+a	b	c	d	e
+select * from t force index (b) where b > 100;
+a	b	c	d	e
+select * from t force index (b) where b >= 100;
+a	b	c	d	e
+select * from t force index (b) where b <= 100 order by b desc;
+a	b	c	d	e
+6	7	8	9	mysql
+5	6	7	8	andrew
+7	5	6	7	something
+4	5	6	7	serg
+0	4	6	7	tocab
+3	4	5	6	abc
+2	3	4	5	bar
+1	2	3	4	foo
+select * from t force index (b) where b < 100 order by b desc;
+a	b	c	d	e
+6	7	8	9	mysql
+5	6	7	8	andrew
+7	5	6	7	something
+4	5	6	7	serg
+0	4	6	7	tocab
+3	4	5	6	abc
+2	3	4	5	bar
+1	2	3	4	foo
+select * from t force index (primary) where a <= -1 order by a desc;
+a	b	c	d	e
+select * from t force index (primary) where a < 0 order by a desc;
+a	b	c	d	e
+select * from t, t as t1 where t.a = t1.b;
+a	b	c	d	e	a	b	c	d	e
+4	5	6	7	serg	0	4	6	7	tocab
+2	3	4	5	bar	1	2	3	4	foo
+3	4	5	6	abc	2	3	4	5	bar
+4	5	6	7	serg	3	4	5	6	abc
+5	6	7	8	andrew	4	5	6	7	serg
+6	7	8	9	mysql	5	6	7	8	andrew
+7	5	6	7	something	6	7	8	9	mysql
+5	6	7	8	andrew	7	5	6	7	something
+select * from t order by e;
+a	b	c	d	e
+3	4	5	6	abc
+5	6	7	8	andrew
+2	3	4	5	bar
+1	2	3	4	foo
+6	7	8	9	mysql
+4	5	6	7	serg
+7	5	6	7	something
+0	4	6	7	tocab
+show create table t;
+Table	Create Table
+t	CREATE TABLE `t` (
+  `a` int(11) NOT NULL,
+  `b` int(11) DEFAULT NULL,
+  `c` int(11) DEFAULT NULL,
+  `d` int(11) DEFAULT NULL,
+  `e` blob,
+  PRIMARY KEY (`a`),
+  KEY `b` (`b`,`c`,`d`)
+) ENGINE=TOCAB DEFAULT CHARSET=latin1
+show keys from t;
+Table	Non_unique	Key_name	Seq_in_index	Column_name	Collation	Cardinality	Sub_part	Packed	Null	Index_type	Comment
+t	0	PRIMARY	1	a	A	NULL	NULL	NULL		BTREE	
+t	1	b	1	b	A	NULL	NULL	NULL	YES	BTREE	
+t	1	b	2	c	A	NULL	NULL	NULL	YES	BTREE	
+t	1	b	3	d	A	NULL	NULL	NULL	YES	BTREE	
+delete from t;
+delete from t;
+drop table t;
+create table t (a int auto_increment primary key, b timestamp) engine=tocab;
+insert t () values (), ();
+select a, b > 20100101010101 from t;
+a	b > 20100101010101
+1	1
+2	1
+drop table t;
+create table t (a int primary key, b int unique, c int, d int, UNIQUE (d,c)) engine=tocab;
+insert t values (1,1,1,1),(2,NULL,0,NULL),(3,NULL,2,1),(4,2,0, NULL);
+insert t values (5,2,4,5);
+ERROR 23000: Duplicate entry '2' for key 'b'
+insert t values (5,3,2,1);
+ERROR 23000: Duplicate entry '1-2' for key 'd'
+select * from t;
+a	b	c	d
+1	1	1	1
+2	NULL	0	NULL
+3	NULL	2	1
+4	2	0	NULL
+select * from t force index(b) where b is null;
+a	b	c	d
+2	NULL	0	NULL
+3	NULL	2	1
+drop table t;

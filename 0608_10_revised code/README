@@ -1,0 +1,40 @@
+Compiling a TOCAB Storage Engine Plugin
+---------------------------------------------
+
+The plugin should be compiled from the MySQL source directory.
+Copy all files into storage/tocab/ subdirectory, configure, build, and install
+as usual, see "Installing from the Development Source Tree" in the MySQL Manual.
+
+Assuming that MuSQL sources are in ~/mysql-sources/mysql-5.1.40
+You can build this engine as
+
+$ mkdir ~/mysql-sources/mysql-5.1.40/storage/tocab
+$ cp * ~/mysql-sources/mysql-5.1.40/storage/tocab
+$ cd  ~/mysql-sources/mysql-5.1.40
+$ autoreconf -ivf
+$ ./configure && make && install
+
+this will build and install a plugin as a shared object, you will need to use
+an INSTALL PLUGIN statement to install it in MySQL.
+
+If you configure with
+
+$ ./configure --with-plugin-tocab
+
+the plugin will be statically linked into the server, and you won't need
+the INSTALL PLUGIN statement.
+
+As usual,
+
+$ ./configure --help
+
+will show all options and all available plugins.
+
+Compiling a TOCAB Storage Engine Plugin on Windows
+--------------------------------------------------
+Original TokyoCabinet library does not work on Windows
+(at the moment of writing this chapter), but there are Windows ports
+that can be easily googled out. With such a port and an appropriate
+CMakeLists.txt file (explained in previous chapters) this engine
+can be compiled on Windows too.
+

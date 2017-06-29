@@ -1,0 +1,7 @@
+MYSQL_PLUGIN(tocab,[TOCAB Storage Engine],
+        [Storage Engine that uses Tokyo Cabinet storage library], [max,max-no-ndb])
+MYSQL_PLUGIN_STATIC(tocab, [libha_tocab.a])
+MYSQL_PLUGIN_DYNAMIC(tocab, [ha_tocab.la])
+
+AC_CHECK_HEADER([tctdb.h],,[with_plugin_tocab=no])
+AC_CHECK_LIB(tokyocabinet,tcbdbopen,,[with_plugin_tocab=no])

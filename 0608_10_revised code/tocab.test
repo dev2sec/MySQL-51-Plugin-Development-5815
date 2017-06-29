@@ -1,0 +1,86 @@
+drop table if exists t;
+create table t (a int primary key, b int, c int, d int, e blob, key(b,c,d)) engine=tocab;
+insert t values (1,2,3,4,"foo"),(2,3,4,5,"bar"),(3,4,5,6,"abc"),(4,5,6,7,"serg"),(5,6,7,8,"andrew"),(6,7,8,9,"mysql"),(0,4,6,7,"tocab"), (7,5,6,7,"something");
+--error ER_DUP_ENTRY
+insert t values (7,5,6,7,"this will fail");
+select a from t;
+explain select a from t;
+#
+#  note how EXPLAIN below shows "using index" - keyread on 'b', even if
+# column 'a' is not part of the key 'b'. But MySQL knows that in our
+# engine a primary key is implicitly part of any secondary key.
+#
+explain select a,b,c,d from t;
+select a,b,c,d from t;
+select * from t;
+#
+# tests for different index searches and failures in there
+#
+select * from t where a > 3;
+select * from t where a = 2;
+select * from t force index (primary) where a > -1;
+select * from t force index (primary) where a < 5 order by a desc;
+select * from t force index (b) where b = 4 and c = 5 and d = 6;
+select * from t force index (b) where b = 4 and c = 5 and d = 7;
+select * from t force index (b) where b = 4 and c = 5 and d > 2;
+select * from t force index (b) where b between 3 and 5;
+select * from t force index (b) where b = 4;
+select * from t force index (b) where b = 4 order by b;
+select * from t force index (b) where b = 4 order by b,c,d;
+select * from t force index (b) where b = 4 order by b desc;
+select * from t force index (b) where b = 4 order by b desc, c desc, d desc;
+select * from t force index (b) where b = 100 order by b desc, c desc, d desc;
+select * from t force index (b) where b > 4 order by b;
+select * from t force index (b) where b > 4 order by b desc;
+select * from t force index (b) where b > 7;
+select * from t force index (b) where b = 100;
+select * from t force index (b) where b > 100;
+select * from t force index (b) where b >= 100;
+select * from t force index (b) where b <= 100 order by b desc;
+select * from t force index (b) where b < 100 order by b desc;
+select * from t force index (primary) where a <= -1 order by a desc;
+select * from t force index (primary) where a < 0 order by a desc;
+
+#
+# opening the same table twice we test how find_or_create_share()
+# finds and reuses an already existing share
+#
+select * from t, t as t1 where t.a = t1.b;
+
+#
+# test for position() and rnd_pos()
+#
+select * from t order by e;
+
+#
+# tests for table_type(), index_type(), and delete_all_rows()
+#
+show create table t;
+show keys from t;
+delete from t;
+delete from t;
+drop table t;
+
+#
+# tests for autoincrement, timestamps, and eof in rnd_next().
+# the latter needs the table to have only one index.
+#
+create table t (a int auto_increment primary key, b timestamp) engine=tocab;
+insert t () values (), ();
+select a, b > 20100101010101 from t;
+drop table t;
+
+#
+# tests for NULL in unique index, and failing write_secondary_indexes()
+# the latter needs a unique secondary index
+#
+create table t (a int primary key, b int unique, c int, d int, UNIQUE (d,c)) engine=tocab;
+insert t values (1,1,1,1),(2,NULL,0,NULL),(3,NULL,2,1),(4,2,0, NULL);
+--error ER_DUP_ENTRY
+insert t values (5,2,4,5);
+--error ER_DUP_ENTRY
+insert t values (5,3,2,1);
+select * from t;
+select * from t force index(b) where b is null;
+drop table t;
+

@@ -1,0 +1,4 @@
+MYSQL_PLUGIN(html,[HTML Storage Engine],
+        [Storage Engine that writes an HTML file], [max])
+MYSQL_PLUGIN_STATIC(html, [libha_html.a])
+MYSQL_PLUGIN_DYNAMIC(html, [ha_html.la])

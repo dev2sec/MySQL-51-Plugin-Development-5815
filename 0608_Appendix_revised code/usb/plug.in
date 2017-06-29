@@ -1,0 +1,4 @@
+MYSQL_PLUGIN(usbsn, [USB Serial Number authentication],
+                    [USB Serial Number authentication plugin])
+MYSQL_PLUGIN_DYNAMIC(usbsn, [usbsn.la])
+

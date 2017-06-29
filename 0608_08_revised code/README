@@ -1,0 +1,17 @@
+Compiling a STATIC_TEXT Storage Engine Plugin
+---------------------------------------------
+
+To compile this plugin you will need MySQL soruces.
+Assuming that they are in the /work/mysql-sources/mysql-5.1.47/
+you can compile the plugin from this chaper as follows:
+
+Linux
+-----
+Just like with complex Information Schema plugins, you need to
+use -DSAFE_MUTEX -DSAFEMALLOC if the server was built with them.  Look in any
+of the server Makefile's. If any of these two options are present in the
+CFLAGS, you need to use them too. The complete gcc line may look like
+
+gcc -DSAFEMALLOC -DSAFE_MUTEX -DMYSQL_DYNAMIC_PLUGIN -I/work/mysql-sources/mysql-5.1.47/include -I/work/mysql-sources/mysql-5.1.47/sql -shared -fPIC -fno-exceptions -fno-rtti -o ha_text.so ha_text.cc
+
+or without -DSAFEMALLOC -DSAFE_MUTEX if the server was built without them.

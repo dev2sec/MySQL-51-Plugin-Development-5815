@@ -1,0 +1,26 @@
+Compiling Daemon Plugins
+--------------
+
+This document assumes that MySQL is installed in /opt/mysql/. Please change to
+your installation path as appropriate.
+
+Linux
+-----
+The plugins should be compiled using:
+
+gcc -DMYSQL_DYNAMIC_PLUGIN -I/opt/mysql/include -I/opt/mysql/include/mysql -shared -fPIC -o hello_world.so hello_world.c
+gcc -DMYSQL_DYNAMIC_PLUGIN -I/opt/mysql/include -I/opt/mysql/include/mysql -shared -fPIC -o vars.so vars.c
+gcc -DMYSQL_DYNAMIC_PLUGIN -I/opt/mysql/include -I/opt/mysql/include/mysql -shared -fPIC -o monitoring.so monitoring.c
+gcc -DMYSQL_DYNAMIC_PLUGIN -I/opt/mysql/include -I/opt/mysql/include/mysql -shared -fPIC -o sys_status.so sys_status.c
+
+Installing plugins
+---------------
+Plugins should be copied to the plugin_dir for your installation. This is
+typically: /opt/mysql/lib/mysql/plugin/
+
+They should then be installed into MySQL using:
+mysql> INSTALL PLUGIN hello_world SONAME 'hello_world.so';
+mysql> INSTALL PLUGIN vars SONAME 'vars.so';
+mysql> INSTALL PLUGIN monitoring SONAME 'monitoring.so';
+mysql> INSTALL PLUGIN sys_status SONAME 'sys_status.so';
+

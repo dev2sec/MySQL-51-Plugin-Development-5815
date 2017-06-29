@@ -1,0 +1,4 @@
+#!/bin/sh
+
+display  `mysql -N -e "select concat(@@exif_path, '/', jpeg) from \
+                       test where match jpeg against('$*')"`
